@@ -1,0 +1,28 @@
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.AssemblyReference.cache
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Windows_Media_Player.Properties.Resources.resources
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.GenerateResource.cache
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.CoreCompileInputs.cache
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Interop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\AxInterop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.ResolveComReference.cache
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\bin\Debug\Windows Media Player.exe.config
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\bin\Debug\Windows Media Player.exe
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\bin\Debug\Windows Media Player.pdb
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\bin\Debug\Interop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\bin\Debug\AxInterop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.exe
+C:\Users\Margo\Desktop\2 курс\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.pdb
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\bin\Debug\Windows Media Player.exe.config
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\bin\Debug\Windows Media Player.exe
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\bin\Debug\Windows Media Player.pdb
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\bin\Debug\Interop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\bin\Debug\AxInterop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.AssemblyReference.cache
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Interop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\AxInterop.WMPLib.dll
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.ResolveComReference.cache
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Windows_Media_Player.Properties.Resources.resources
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.GenerateResource.cache
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.csproj.CoreCompileInputs.cache
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.exe
+C:\Users\Margo\Desktop\2 курс\Курсовая по итип\Windows Media Player\Windows Media Player\obj\Debug\Windows Media Player.pdb
