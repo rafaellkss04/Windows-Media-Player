@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
@@ -7,66 +6,39 @@ namespace Windows_Media_Player
 {
     public partial class Form1 : Form
     {
-        // делегат для вызова действий воспроизведения
         public delegate void PlaybackAction();
 
         private Playlist currentPlaylist;
         private PlaybackHistory history;
         private MediaFile currentFile;
         private bool isPlaying = false;
-        // файл для сохранения истории рядом с программой
+        private bool isUserSeeking = false;
         private readonly string historyFilePath = "history.txt";
 
         public Form1()
         {
             InitializeComponent();
 
-            // подгружаем иконки на кнопки управления, если папка с ними лежит рядом с exe
-            LoadButtonIcons();
+            // скрываем встроенную стандартную панель управления самого Windows Media Player
+            axWindowsMediaPlayer1.uiMode = "none";
 
-            // инициализация плейлиста и истории
             currentPlaylist = new Playlist();
             history = new PlaybackHistory();
             history.LoadFromFile(historyFilePath);
             UpdateHistoryUI();
 
-            // подписка на смену состояния плеера для автопереключения треков
+            // стартовая громкость по ползунку
+            axWindowsMediaPlayer1.settings.volume = trackBarVolume.Value;
+            lblVolumeValue.Text = $"{trackBarVolume.Value}%";
+
+            // подписка на смену состояния плеера для автопереключения
             axWindowsMediaPlayer1.PlayStateChange += AxWindowsMediaPlayer1_PlayStateChange;
         }
 
-        // загрузка иконок на кнопки управления из папки с ресурсами
-        private void LoadButtonIcons()
-        {
-            // путь к папке player_icons рядом с запускаемым файлом
-            string iconsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "player_icons");
-
-            ApplyIconToButton(btnPrev, Path.Combine(iconsDir, "prev_icon.png"));
-            ApplyIconToButton(btnPlay, Path.Combine(iconsDir, "play_icon.png"));
-            ApplyIconToButton(btnPause, Path.Combine(iconsDir, "pause_icon.png"));
-            ApplyIconToButton(btnStop, Path.Combine(iconsDir, "stop_icon.png"));
-            ApplyIconToButton(btnNext, Path.Combine(iconsDir, "next_icon.png"));
-        }
-
-        // применение одной иконки к кнопке
-        private void ApplyIconToButton(Button btn, string iconPath)
-        {
-            if (btn == null || !File.Exists(iconPath)) return;
-
-            // убираем текст, чтобы иконка не наезжала на буквы
-            btn.Text = string.Empty;
-
-            // читаем картинку через поток, чтобы не блокировать файл на диске
-            using (var stream = new FileStream(iconPath, FileMode.Open, FileAccess.Read))
-            {
-                btn.BackgroundImage = Image.FromStream(stream);
-            }
-            btn.BackgroundImageLayout = ImageLayout.Zoom;
-        }
-
-        // автоматический переход к следующему треку после окончания текущего
+        // автопереход к следующему треку после окончания текущего
         private void AxWindowsMediaPlayer1_PlayStateChange(object sender, AxWMPLib._WMPOCXEvents_PlayStateChangeEvent e)
         {
-            // состояние 8 означает, что воспроизведение текущего файла завершилось
+            // состояние 8 означает окончание воспроизведения файла
             if (e.newState == 8 && currentPlaylist != null && currentPlaylist.GetFiles().Count > 0)
             {
                 BeginInvoke(new Action(() =>
@@ -76,8 +48,8 @@ namespace Windows_Media_Player
             }
         }
 
-        // кнопка загрузки файлов в плейлист
-        private void btnLoad_Click(object sender, EventArgs e)
+        // кнопка в стиле word: добавить медиафайлы
+        private void btnWordAddFiles_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog openFileDialog = new OpenFileDialog())
             {
@@ -88,23 +60,83 @@ namespace Windows_Media_Player
                 {
                     foreach (string file in openFileDialog.FileNames)
                     {
-                        string ext = Path.GetExtension(file).ToLower();
-                        MediaFile newFile;
+                        AddMediaFileToPlaylist(file);
+                    }
 
-                        // создаём аудио- или видеообъект по расширению файла
-                        if (ext == ".mp3" || ext == ".wav")
-                            newFile = new AudioFile(Path.GetFileName(file), file, "неизвестный исполнитель");
-                        else
-                            newFile = new VideoFile(Path.GetFileName(file), file, "1920x1080");
-
-                        currentPlaylist.AddFile(newFile);
-                        listBoxPlaylist.Items.Add(newFile.Title);
+                    if (currentFile == null && listBoxPlaylist.Items.Count > 0)
+                    {
+                        listBoxPlaylist.SelectedIndex = 0;
                     }
                 }
             }
         }
 
-        // выбор файла в списке плейлиста
+        // кнопка в стиле word: добавить файлы из папки
+        private void btnWordAddFolder_Click(object sender, EventArgs e)
+        {
+            using (FolderBrowserDialog folderDialog = new FolderBrowserDialog())
+            {
+                folderDialog.Description = "Выберите папку с аудио- или видеофайлами";
+
+                if (folderDialog.ShowDialog() == DialogResult.OK && Directory.Exists(folderDialog.SelectedPath))
+                {
+                    string[] allFiles = Directory.GetFiles(folderDialog.SelectedPath);
+                    int addedCount = 0;
+
+                    foreach (string file in allFiles)
+                    {
+                        string ext = Path.GetExtension(file).ToLower();
+                        if (ext == ".mp3" || ext == ".wav" || ext == ".mp4" || ext == ".avi" || ext == ".wmv")
+                        {
+                            AddMediaFileToPlaylist(file);
+                            addedCount++;
+                        }
+                    }
+
+                    lblStatus.Text = addedCount > 0
+                        ? $"статус: добавлено файлов из папки — {addedCount}"
+                        : "статус: подходящих медиафайлов в папке не найдено";
+                }
+            }
+        }
+
+        // кнопка в стиле word: очистить плейлист
+        private void btnWordClearPlaylist_Click(object sender, EventArgs e)
+        {
+            timerPlayback.Stop();
+            axWindowsMediaPlayer1.Ctlcontrols.stop();
+            currentPlaylist = new Playlist();
+            currentFile = null;
+            isPlaying = false;
+            listBoxPlaylist.Items.Clear();
+            trackBarSeek.Value = 0;
+            lblTime.Text = "00:00 / 00:00";
+            lblStatus.Text = "статус: плейлист очищен";
+        }
+
+        // кнопка в стиле word: открыть справку
+        private void btnWordHelp_Click(object sender, EventArgs e)
+        {
+            using (FormHelp helpForm = new FormHelp())
+            {
+                helpForm.ShowDialog(this);
+            }
+        }
+
+        private void AddMediaFileToPlaylist(string filePath)
+        {
+            string ext = Path.GetExtension(filePath).ToLower();
+            MediaFile newFile;
+
+            if (ext == ".mp3" || ext == ".wav")
+                newFile = new AudioFile(Path.GetFileName(filePath), filePath, "неизвестный исполнитель");
+            else
+                newFile = new VideoFile(Path.GetFileName(filePath), filePath, "1920x1080");
+
+            currentPlaylist.AddFile(newFile);
+            listBoxPlaylist.Items.Add(newFile.Title);
+        }
+
         private void listBoxPlaylist_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (listBoxPlaylist.SelectedIndex != -1)
@@ -115,7 +147,32 @@ namespace Windows_Media_Player
             }
         }
 
-        // кнопка воспроизведения
+        private void listBoxHistory_DoubleClick(object sender, EventArgs e)
+        {
+            if (listBoxHistory.SelectedIndex != -1)
+            {
+                var items = history.GetHistory();
+                if (listBoxHistory.SelectedIndex < items.Count)
+                {
+                    string path = items[listBoxHistory.SelectedIndex];
+                    if (File.Exists(path))
+                    {
+                        string ext = Path.GetExtension(path).ToLower();
+                        currentFile = (ext == ".mp3" || ext == ".wav")
+                            ? (MediaFile)new AudioFile(Path.GetFileName(path), path, "неизвестный исполнитель")
+                            : new VideoFile(Path.GetFileName(path), path, "1920x1080");
+
+                        PlayCurrentFile();
+                    }
+                    else
+                    {
+                        lblStatus.Text = "статус: файл из истории не найден на диске";
+                    }
+                }
+            }
+        }
+
+        // кнопка воспроизведения (с вызовом метода класса через делегат)
         private void btnPlay_Click(object sender, EventArgs e)
         {
             if (currentFile != null)
@@ -128,7 +185,6 @@ namespace Windows_Media_Player
             }
         }
 
-        // запуск текущего выбранного медиафайла
         private void PlayCurrentFile()
         {
             if (currentFile == null) return;
@@ -138,16 +194,16 @@ namespace Windows_Media_Player
             axWindowsMediaPlayer1.Ctlcontrols.play();
             playAction();
 
-            // сохраняем файл в историю и обновляем список на форме
             history.AddRecord(currentFile.FilePath);
             history.SaveToFile(historyFilePath);
             UpdateHistoryUI();
 
             isPlaying = true;
+            timerPlayback.Start();
             lblStatus.Text = $"статус: играет {currentFile.Title} ({currentFile.Type})";
         }
 
-        // кнопка паузы
+        // кнопка паузы (с вызовом метода класса через делегат)
         private void btnPause_Click(object sender, EventArgs e)
         {
             if (currentFile != null && isPlaying)
@@ -156,11 +212,12 @@ namespace Windows_Media_Player
                 axWindowsMediaPlayer1.Ctlcontrols.pause();
                 pauseAction();
                 isPlaying = false;
+                timerPlayback.Stop();
                 lblStatus.Text = $"статус: пауза — {currentFile.Title}";
             }
         }
 
-        // кнопка остановки
+        // кнопка остановки (с вызовом метода класса через делегат)
         private void btnStop_Click(object sender, EventArgs e)
         {
             if (currentFile != null)
@@ -169,6 +226,9 @@ namespace Windows_Media_Player
                 axWindowsMediaPlayer1.Ctlcontrols.stop();
                 stopAction();
                 isPlaying = false;
+                timerPlayback.Stop();
+                trackBarSeek.Value = 0;
+                lblTime.Text = "00:00 / 00:00";
                 lblStatus.Text = "статус: остановлено";
             }
         }
@@ -196,7 +256,50 @@ namespace Windows_Media_Player
             }
         }
 
-        // обновление списка истории на форме
+        // изменение громкости
+        private void trackBarVolume_Scroll(object sender, EventArgs e)
+        {
+            axWindowsMediaPlayer1.settings.volume = trackBarVolume.Value;
+            lblVolumeValue.Text = $"{trackBarVolume.Value}%";
+        }
+
+        // перемотка по секундам
+        private void trackBarSeek_Scroll(object sender, EventArgs e)
+        {
+            if (axWindowsMediaPlayer1.currentMedia != null && axWindowsMediaPlayer1.currentMedia.duration > 0)
+            {
+                isUserSeeking = true;
+                double duration = axWindowsMediaPlayer1.currentMedia.duration;
+                double targetSeconds = (trackBarSeek.Value / 100.0) * duration;
+                axWindowsMediaPlayer1.Ctlcontrols.currentPosition = targetSeconds;
+                lblTime.Text = $"{FormatSeconds(targetSeconds)} / {FormatSeconds(duration)}";
+                isUserSeeking = false;
+            }
+        }
+
+        // обновление шкалы перемотки по таймеру
+        private void timerPlayback_Tick(object sender, EventArgs e)
+        {
+            if (isUserSeeking || axWindowsMediaPlayer1.currentMedia == null) return;
+
+            double duration = axWindowsMediaPlayer1.currentMedia.duration;
+            double currentPos = axWindowsMediaPlayer1.Ctlcontrols.currentPosition;
+
+            if (duration > 0)
+            {
+                int percent = (int)Math.Max(0, Math.Min(100, (currentPos / duration) * 100));
+                trackBarSeek.Value = percent;
+                lblTime.Text = $"{FormatSeconds(currentPos)} / {FormatSeconds(duration)}";
+            }
+        }
+
+        private string FormatSeconds(double seconds)
+        {
+            if (double.IsNaN(seconds) || seconds < 0) seconds = 0;
+            TimeSpan ts = TimeSpan.FromSeconds(seconds);
+            return $"{(int)ts.TotalMinutes:D2}:{ts.Seconds:D2}";
+        }
+
         private void UpdateHistoryUI()
         {
             listBoxHistory.Items.Clear();
